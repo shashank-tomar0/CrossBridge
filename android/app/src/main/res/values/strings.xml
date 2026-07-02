@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CrossBridge</string>
+    <string name="scan_devices">Scan for Devices</string>
+    <string name="no_devices">No devices found on network...</string>
+    <string name="send">Send</string>
+    <string name="paired_devices">Paired Devices</string>
+    <string name="transfer_history">Transfer History</string>
+</resources>

@@ -1,0 +1,58 @@
+[workspace]
+members = [
+    "crates/core",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/yourusername/crossbridge"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full"] }
+tokio-util = "0.7"
+
+# QUIC transport (optional for now)
+quinn = "0.10"
+
+# Protocol Buffers
+prost = "0.12"
+bytes = "1.5"
+
+# Crypto
+ring = "0.17"
+ed25519-dalek = "2.1"
+rand = "0.8"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Storage
+sled = "0.34"
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+# Discovery
+mdns-sd = "0.11"
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# Testing
+criterion = { version = "0.5", features = ["async_tokio"] }
+mockall = "0.12"
+
+# Shared
+uuid = { version = "1.6", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hex = "0.4"

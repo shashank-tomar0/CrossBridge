@@ -1,0 +1,35 @@
+# Rust
+target/
+Cargo.lock
+*.rs.bk
+
+# Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+*.apk
+*.ap_
+*.aab
+
+# Desktop Node
+node_modules/
+dist/
+.vite/
+*.log
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.key
+*.pem
