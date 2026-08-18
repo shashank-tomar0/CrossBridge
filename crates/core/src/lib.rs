@@ -1,17 +1,12 @@
-//! CrossBridge Core Protocol & Transport
+//! CrossBridge core: device identity, iroh-based P2P networking, and
+//! BLAKE3-verified file transfer.
 //!
-//! Shared Rust library for the CrossBridge cross-device sharing system.
-//! Provides QUIC transport, discovery, pairing, and transfer management.
+//! This crate is UI-agnostic. It is consumed by the CrossBridge Tauri app
+//! (desktop + mobile) and by the CLI examples in `examples/`.
 
-#![warn(missing_docs)]
-
-pub mod crypto;
-pub mod discovery;
 pub mod error;
-pub mod pairing;
+pub mod identity;
 pub mod protocol;
-pub mod storage;
-pub mod transport;
-pub mod transfer;
 
-pub use error::{CrossBridgeError, Result};
+pub use error::{Error, Result};
+pub use identity::Identity;

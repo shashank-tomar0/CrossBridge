@@ -1,36 +1,49 @@
+//! Error types for the CrossBridge core.
+
 use thiserror::Error;
 
-#[derive(Error, Debug)]
-pub enum CrossBridgeError {
-    #[error("IO error: {0}")]
+/// Errors produced by the CrossBridge core.
+#[derive(Debug, Error)]
+pub enum Error {
+    /// Filesystem or I/O failure.
+    #[error(transparent)]
     Io(#[from] std::io::Error),
 
-    #[error("QUIC connection failed: {0}")]
-    QuicConnectionFailed(String),
+    /// Transfer-history database failure.
+    #[error(transparent)]
+    Db(#[from] rusqlite::Error),
 
-    #[error("Pairing failed: {0}")]
-    PairingFailed(String),
+    /// The remote peer rejected the transfer offer.
+    #[error("transfer rejected by peer")]
+    Rejected,
 
-    #[error("Transfer rejected")]
-    TransferRejected,
+    /// An offer arrived from a peer that is not in the trust store.
+    #[error("peer not trusted: {0}")]
+    PeerNotTrusted(String),
 
-    #[error("Invalid checksum: expected {expected}, got {got}")]
-    InvalidChecksum { expected: String, got: String },
+    /// Received data failed BLAKE3 integrity verification.
+    #[error("integrity verification failed")]
+    IntegrityFailed,
 
-    #[error("Device not found: {0}")]
-    DeviceNotFound(String),
+    /// The peer did not respond to an offer within the allotted time.
+    #[error("timed out waiting for a response")]
+    Timeout,
 
-    #[error("Trust level insufficient: {required} required, got {current}")]
-    InsufficientTrust { required: String, current: String },
+    /// A control-protocol message could not be encoded or decoded.
+    #[error("protocol error: {0}")]
+    Protocol(String),
 
-    #[error("Storage error: {0}")]
-    StorageError(String),
-
-    #[error("Protocol error: {0}")]
-    ProtocolError(String),
-
-    #[error("Discovery timeout")]
-    DiscoveryTimeout,
+    /// Any other error (networking, blob store, discovery, …).
+    #[error(transparent)]
+    Other(#[from] anyhow::Error),
 }
 
-pub type Result<T> = std::result::Result<T, CrossBridgeError>;
+/// Convenience result type for the CrossBridge core.
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl Error {
+    /// Wrap any displayable error as a protocol error.
+    pub fn protocol(msg: impl std::fmt::Display) -> Self {
+        Error::Protocol(msg.to_string())
+    }
+}

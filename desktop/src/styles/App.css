@@ -22,7 +22,7 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI dign2, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
@@ -58,10 +58,28 @@ body {
   color: var(--text-secondary);
 }
 
-.fingerprint {
-  font-size: 11px;
+.fingerprint-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
   color: var(--text-secondary);
-  font-family: monospace;
+}
+
+.fingerprint-info code {
+  background: var(--bg-card);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+}
+
+.status-message {
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  margin: 8px;
 }
 
 .app-main {
@@ -99,8 +117,15 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.button-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .qr-btn {
-  width: 100%;
+  flex: 1;
+  min-width: 100px;
   padding: 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -108,6 +133,7 @@ body {
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s ease;
+  font-size: 13px;
 }
 
 .qr-btn:hover {
@@ -115,22 +141,68 @@ body {
   color: var(--accent);
 }
 
+.secondary-btn {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.secondary-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.qr-code-section {
+  margin-top: 16px;
+}
+
+.qr-code-section p {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 14px;
+}
+
 .qr-code {
   margin-top: 12px;
-  padding: 12px;
+  padding: 16px;
   background: var(--bg-card);
   border-radius: 8px;
   text-align: center;
 }
 
-.qr-placeholder {
-  margin-top: 8px;
-  padding: 20px;
+.qr-code .qr-content {
+  display: inline-block;
   background: var(--bg-primary);
-  border-radius: 8px;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.qr-symbol {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  margin: 2px;
+}
+
+.qr-symbol:nth-child(3n+2) {
+  background: transparent;
+}
+
+.qr-label {
+  margin-top: 8px;
   font-family: monospace;
   font-size: 12px;
+  color: var(--text-secondary);
   word-break: break-all;
+}
+
+.qr-help {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  text-align: center;
 }
 
 .scan-btn {
@@ -159,6 +231,8 @@ body {
   flex: 1;
   overflow-y: auto;
   padding: 8px;
+  display: flex;
+  flex-direction: column;
 }
 
 .device-card {
@@ -170,15 +244,31 @@ body {
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
+  border: 1px solid transparent;
 }
 
 .device-card:hover {
   background: var(--bg-hover);
+  border-color: var(--border);
 }
 
 .device-card.selected {
   background: var(--bg-hover);
   border: 1px solid var(--accent);
+  box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3);
+}
+
+.device-card.online {
+  border-left: 3px solid var(--success);
+}
+
+.device-card.away {
+  border-left: 3px solid var(--warning);
+}
+
+.device-card.offline {
+  border-left: 3px solid var(--text-secondary);
+  opacity: 0.7;
 }
 
 .device-icon {
@@ -191,34 +281,56 @@ body {
   justify-content: center;
   background: var(--bg-card);
   border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .device-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .device-name {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .device-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 11px;
   color: var(--text-secondary);
 }
 
+.device-meta .device-separator {
+  margin: 0 2px;
+}
+
+.device-time {
+  font-size: 10px;
+}
+
 .status-indicator {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   margin-left: 8px;
+  flex-shrink: 0;
 }
 
 .status-indicator.online {
   background: var(--success);
   box-shadow: 0 0 4px var(--success);
+}
+
+.status-indicator.away {
+  background: var(--warning);
 }
 
 .status-indicator.offline {
@@ -240,12 +352,14 @@ body {
   justify-content: center;
   flex: 1;
   text-align: center;
+  padding: 20px;
 }
 
 .empty-icon {
   font-size: 64px;
   margin-bottom: 16px;
   opacity: 0.6;
+  color: var(--text-secondary);
 }
 
 .empty-state h3 {
@@ -258,12 +372,23 @@ body {
   color: var(--text-secondary);
   margin-bottom: 24px;
   max-width: 300px;
+  line-height: 1.5;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .transfer-area h3 {
   font-size: 16px;
   margin-bottom: 16px;
   color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .drop-zone {
@@ -285,11 +410,13 @@ body {
 .drop-icon {
   font-size: 48px;
   margin-bottom: 12px;
+  color: var(--accent);
 }
 
 .drop-zone p {
   margin: 4px 0;
   color: var(--text-secondary);
+  line-height: 1.4;
 }
 
 .drop-zone button {
@@ -298,6 +425,11 @@ body {
   color: var(--accent);
   cursor: pointer;
   font-weight: 600;
+  text-decoration: underline;
+}
+
+.drop-zone button:hover {
+  text-decoration: none;
 }
 
 .drop-zone .hint {
@@ -316,6 +448,12 @@ body {
   color: var(--text-secondary);
 }
 
+.transfer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .transfer-item {
   display: flex;
   align-items: center;
@@ -325,6 +463,21 @@ body {
   margin-bottom: 8px;
   position: relative;
   overflow: hidden;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.transfer-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.transfer-item.outbound {
+  border-left: 3px solid var(--accent);
+}
+
+.transfer-item.inbound {
+  border-left: 3px solid var(--success);
 }
 
 .transfer-info {
@@ -333,20 +486,65 @@ body {
   flex-direction: column;
 }
 
-.transfer-info .filename {
+.transfer-file-info {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.transfer-file-name {
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
 }
 
-.transfer-info .to {
+.transfer-file-size {
   font-size: 11px;
   color: var(--text-secondary);
 }
 
+.transfer-direction {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.transfer-direction span {
+  font-weight: 600;
+}
+
 .transfer-status {
-  font-size: 18px;
-  margin-left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-icon {
+  font-size: 14px;
+}
+
+.status-icon.success {
+  color: var(--success);
+}
+
+.status-icon.error {
+  color: var(--error);
+}
+
+.status-icon.pending {
+  color: var(--warning);
+  animation: pulse 1.5s infinite;
+}
+
+.status-text {
+  font-size: 11px;
+  text-transform: capitalize;
 }
 
 .progress-bar {
@@ -364,16 +562,22 @@ body {
   transition: width 0.3s ease;
 }
 
-.transfer-item.in_progress {
-  border-left: 3px solid var(--warning);
+.transfer-timestamp {
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-left: auto;
 }
 
-.transfer-item.completed {
-  border-left: 3px solid var(--success);
-}
-
-.transfer-item.failed {
-  border-left: 3px solid var(--error);
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -392,4 +596,79 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .left-panel {
+    width: 280px;
+  }
+
+  .app-main {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .left-panel {
+    width: 100%;
+    height: 140px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .right-panel {
+    height: calc(100vh - 140px);
+    padding: 16px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .button-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .devices-list {
+    height: 100px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .device-card {
+    flex: 0 0 auto;
+    margin: 0 8px 8px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 12px 16px;
+  }
+
+  .app-header h1 {
+    font-size: 20px;
+  }
+
+  .panel-header h2 {
+    font-size: 13px;
+  }
+
+  .right-panel {
+    padding: 12px;
+  }
+
+  .drop-zone {
+    padding: 24px;
+  }
+
+  .transfer-area h3 {
+    font-size: 14px;
+  }
 }

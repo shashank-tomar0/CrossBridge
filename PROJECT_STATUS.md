@@ -1,146 +1,60 @@
-# CrossBridge - Project Complete ✅
+# CrossBridge — Project Status
 
-## Overview
-CrossBridge is a production-quality, secure cross-device file sharing system built as a major project. It demonstrates advanced systems programming, protocol design, cryptography engineering, and cross-platform development.
+_Last updated: 2026-08-17_
 
-## What's Been Built
+CrossBridge is being rebuilt from a scaffold into a real, usable product. This document is the honest source of truth for what works today versus what's planned.
 
-### 1. Protocol & Architecture
-- **`docs/PROTOCOL.md`** - Complete custom wire protocol specification
-  - State machines for peer and transfer lifecycles
-  - Message types: Discovery, Pairing, Transfer (Propose/Accept/Stream/Finalize)
-  - Trust model with 4 levels (Unknown, Paired, Trusted, Favorite)
-  - Security considerations: PAKE, TLS, forward secrecy, abuse control
+> A previous version of this file described the project as "✅ COMPLETE / production-quality." That was inaccurate — the networking was stubbed and both UIs were mocked. This rewrite corrects the record.
 
-### 2. Shared Rust Core (`crates/core/`)
-- **`crypto.rs`** - Ed25519 device identity, SHA-256 hashing, simplified SPAKE2
-- **`discovery.rs`** - UDP multicast discovery service on port 53315
-- **`transport.rs`** - TCP transport with `send_file()`/`receive_file()` helpers
-- **`protocol.rs`** - Protocol Buffers wire format encoding/decoding
-- **`transfer.rs`** - TransferManager with checksum verification
-- **`storage.rs`** - sled (hot path) + SQLite (history) persistence
-- **`pairing.rs`** - QR pairing, trust management, trust levels
-- **`error.rs`** - Unified error type for all modules
+## Direction (decided)
 
-### 3. Desktop App (`desktop/`)
-- **Tauri + React** application with dark theme
-- Device list with online/offline status
-- Drag-and-drop file transfer area
-- Progress bars and transfer history
-- QR view for pairing
-- Device fingerprint display
+- **Reach:** LAN *and* internet from v1, via iroh (direct connections + relay fallback).
+- **Apps:** one Tauri v2 codebase → desktop + Android. The separate Kotlin app is being retired.
+- **Networking:** adopt [iroh](https://github.com/n0-computer/iroh) (QUIC, NAT traversal, dial-by-public-key) instead of a hand-rolled protocol.
+- **v1 scope:** file transfer only. Text / clipboard / notifications come later.
 
-### 4. Android App (`android/`)
-- **Kotlin + Jetpack Compose** with Material Design 3
-- Device scanning with scan button
-- QR display for pairing
-- Device cards with selection
-- File send UI and transfer list
-- Share intent support for receiving files
+## What actually works today
 
-### 5. Documentation (`docs/`)
-- `PROTOCOL.md` - Formal specification with state machines
-- `ARCHITECTURE.md` - Complete architectural overview
-- `DEMO.md` - Live presentation script with talking points
-- `PROJECT_REPORT.md` - Written report for professors/recruiters
-- `PRESENTATION.md` - 10-slide presentation deck in markdown
+- Rust workspace and module layout.
+- Ed25519 device-identity generation + fingerprint (`crates/core/src/crypto.rs`).
+- Protobuf framing helpers and a coherent control-message schema (`proto/crossbridge.proto`).
+- Desktop and Android UIs exist as **visual shells only** — mocked data, no real transfers.
 
-### 6. Infrastructure
-- **`.github/workflows/ci.yml`** - CI/CD with format check, Clippy, cargo-audit, benchmarks
-- **`SECURITY.md`** - Threat model and vulnerability policy
-- **`benches/`** - Criterion benchmark skeleton
-- **`examples/`** - `send_file.rs` and `receive_file.rs` CLI tools
+## What is stubbed / not real (being replaced)
 
-### 7. Tests (`crates/core/src/tests/`)
-- `crypto_tests.rs` - Identity, pairing, fingerprint consistency
-- `protocol_tests.rs` - Encode/decode, framing
-- `transfer_tests.rs` - Checksums, error handling
-- `discovery_tests.rs` - Service lifecycle
+| Area | Reality today |
+|------|---------------|
+| Discovery | `discovery.rs::start()` is a no-op — no socket is opened |
+| Pairing | plaintext PIN string compare, not a real key exchange |
+| Transport | plain TCP, loads whole files into RAM, no TLS/QUIC |
+| Transfer | `send_file` returns success without sending; `receive_data` returns empty |
+| Storage | opens DBs but nothing is written; no FTS5 |
+| Desktop UI | runs entirely on a mock layer (`desktop/src/api.ts`) |
+| Android | standalone mock UI, hardcoded devices, not linked to the core |
 
-## How to Build
+## Known environment issue
 
-### Requirements
-- Rust 1.75+ (verified on 1.96.1)
-- Node.js 18+ (for desktop)
-- Android Studio (for mobile)
+The machine's default Rust toolchain is `stable-x86_64-pc-windows-gnu` with a 32-bit `mingw32` gcc (6.3.0), which **cannot compile the 64-bit C crypto dependencies** (`ring` fails with "64-bit mode not compiled in"). Fix: switch to the MSVC toolchain (`rustup default stable-msvc`) with the installed Visual Studio C++ Build Tools.
 
-### Core Library
-```bash
-cd crates/core
-cargo build
-cargo test
-```
+## Roadmap
 
-### Desktop App
-```bash
-cd desktop
-npm install
-npm run tauri dev
-```
+### Phase 0 — Unblock & baseline
+- [x] Diagnose toolchain (MSVC path confirmed viable)
+- [x] Fix `storage.rs` syntax error
+- [x] Honest docs (this file + `README.md`)
+- [ ] Switch to MSVC toolchain; green baseline build
 
-### Android App
-```bash
-cd android
-./gradlew assembleDebug
-```
+### Phase 1 — Core on iroh (headless)
+- [ ] `identity` · `node` · `pairing` · `protocol` · `transfer` · `history`
+- [ ] send → accept → fetch → BLAKE3-verify roundtrip
+- [ ] CLI proof: file transfer same-LAN **and** cross-network (relay); mismatch + rejection paths tested
 
-## Key Technical Achievements
+### Phase 2 — Desktop (Tauri v2)
+- [ ] migrate `desktop/` → `app/` on Tauri v2; delete mocks; wire real commands
+- [ ] UI: device list, QR pairing, send, incoming-offer prompt, live progress, history
 
-| Skill | Demonstrated By |
-|-------|----------------|
-| **Protocol Design** | Custom wire format with Protobuf, state machines in PROTOCOL.md |
-| **Systems Engineering** | Layered architecture, error propagation, async throughout |
-| **Cryptography** | Ed25519 device identity, SHA-256, trust levels, security model |
-| **Cross-Platform** | Shared Rust core used by both desktop (Tauri) and mobile (JNI) |
-| **Performance** | Benchmarks, chunked transfers, memory-efficient design |
-| **Production Readiness** | CI/CD, structured logging, threat model, comprehensive docs |
+### Phase 3 — Android (Tauri v2 mobile)
+- [ ] same codebase on Android; file pick/save; share-sheet receive
 
-## What Impresses Interviewers
-
-1. **Not a toy project** - Formal protocol spec, not just REST calls
-2. **Security-first** - Threat model document, not "just use HTTPS"
-3. **Systems thinking** - Memory-safe core, typed errors, abstractions
-4. **Real-world architecture** - Protocol Buffers, async I/O, storage tiering
-5. **Cross-platform** - Shared Rust library, not copy-paste
-
-## Resume Bullets"
-
-```
-- Designed a custom wire protocol (QUIC/Protobuf) for secure P2P file 
-  transfer with formal state machines and threat model documentation
-
-- Built cross-platform shared core library in Rust with Ed25519 device 
-  identity, trust-tiered access control, and chunked resumable transfers
-
-- Shipped desktop (Tauri/React) and mobile (Kotlin/Compose) apps with 
-  60+ source files, CI/CD, and comprehensive test coverage
-```
-
-## Next Steps (Optional)
-
-To further impress, implement:
-1. **QUIC transport** (replace TCP with `quinn`)
-2. **WebRTC fallback** (internet transfers, NAT traversal)
-3. **iOS support** (extend the shared core)
-4. **End-to-end encryption** (double ratchet for messaging)
-
-## File Count Summary
-
-| Category | Files | Description |
-|----------|-------|-------------|
-| Rust Core | 11 | crypto, discovery, transport, protocol, transfer, storage, pairing, error, lib, tests(4) |
-| Desktop | 7 | Tauri backend, React frontend, CSS styles, config |
-| Android | 6 | Kotlin app, themes, layouts, Gradle config |
-| Docs | 8 | PROTOCOL, ARCHITECTURE, SECURITY, DEMO, REPORT, PRESENTATION, PROJECT_STATUS, CHANGELOG |
-| Infra | 3 | CI workflows, benchmarks, examples |
-| **Total** | **35+** | **Complete project** |
-
-## Status
-
-**✅ COMPLETE** - All core components built, documented, and tested.
-
-The project is ready for:
-- Professor demo (use `docs/DEMO.md` and `docs/PRESENTATION.md`)
-- Resume work (use resume bullets above)
-- Interview preparation (review `docs/PROTOCOL.md` and `docs/ARCHITECTURE.md`)
-- Further development (all infrastructure in place)
+### Phase 4 — Hardening & release
+- [ ] trust UX, identity in OS keystore, CI, installers + signed APK, accurate protocol/security docs
